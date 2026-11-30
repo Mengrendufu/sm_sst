@@ -1,3 +1,0 @@
-This directory is the FreeRTOS Kernel part of the FreeRTOS 202210 LTS.
-To reduce the size, the portable sub-directory has been pruned and
-several FreeRTOS ports have been removed.

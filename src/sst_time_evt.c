@@ -169,7 +169,6 @@ void SST_TimeEvt_tick(void) {
 //............................................................................
 void SST_TimeEvt_tickFromISR(SST_Woken * const pxWoken) {
     DBC_REQUIRE(300, pxWoken != (SST_Woken *)0);
-    *pxWoken = 0U;
 
     SST_PORT_CRIT_STAT_ISR
     SST_PORT_CRIT_ENTRY_ISR();

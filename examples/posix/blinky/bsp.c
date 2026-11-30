@@ -9,17 +9,27 @@
 #include "bsp.h"
 
 //============================================================================
-DBC_NORETURN
-void DBC_fault_handler(char const * const module, int const label) {
+#if !defined(DBC_DISABLE) || !defined(SM_DBC_DISABLE)
+static _Noreturn void BSP_fault_(char const * const module, int const label) {
     (void)fprintf(stderr, "contract violated: %s:%d\n", module, label);
     (void)fflush(stderr);
     (void)abort();
 }
+#endif
 
-SM_NORETURN void SM_onAssert(char const * const module,
-                             int const label) {
-    DBC_fault_handler(module, label);
+#ifndef DBC_DISABLE
+DBC_NORETURN
+void DBC_fault_handler(char const * const module, int const label) {
+    BSP_fault_(module, label);
 }
+#endif // ndef DBC_DISABLE
+
+#ifndef SM_DBC_DISABLE
+SM_NORETURN
+void SM_onAssert(char const * const module, int const label) {
+    BSP_fault_(module, label);
+}
+#endif // ndef SM_DBC_DISABLE
 
 //============================================================================
 void BSP_init(void) {

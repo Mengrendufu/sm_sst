@@ -47,18 +47,18 @@ static bool l_started_;
 
 //............................................................................
 void SST_portCritEnter_(void) {
-    DBC_REQUIRE(100, pthread_mutex_lock(&l_critMutex_) == 0);
+    DBC_ALLEGE(100, pthread_mutex_lock(&l_critMutex_) == 0);
 }
 //............................................................................
 void SST_portCritExit_(void) {
-    DBC_REQUIRE(110, pthread_mutex_unlock(&l_critMutex_) == 0);
+    DBC_ALLEGE(110, pthread_mutex_unlock(&l_critMutex_) == 0);
 }
 //............................................................................
 void SST_portCondWait_(pthread_cond_t * const cond) {
     // called from SST_TASK_WAIT_(), i.e. with the critical section held;
     // pthread_cond_wait() releases the mutex while waiting and re-acquires it
     // before returning
-    DBC_REQUIRE(120, pthread_cond_wait(cond, &l_critMutex_) == 0);
+    DBC_ALLEGE(120, pthread_cond_wait(cond, &l_critMutex_) == 0);
 }
 
 //............................................................................
@@ -87,9 +87,9 @@ void SST_Task_setPrio(SST_Task * const me, SST_TaskPrio prio) {
 
     me->prio = prio;
 
-    DBC_REQUIRE(220,
+    DBC_ALLEGE(220,
         pthread_cond_init(&me->osCond, (pthread_condattr_t *)0) == 0);
-    DBC_REQUIRE(230,
+    DBC_ALLEGE(230,
         pthread_create(&me->thread, (pthread_attr_t *)0,
                        &SST_portThread_, me) == 0);
     me->threadCreated = true;

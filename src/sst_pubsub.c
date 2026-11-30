@@ -189,7 +189,6 @@ void SST_PubSub_publishFromISR(SST_Evt const * const e,
 {
     DBC_REQUIRE(900, (e != (SST_Evt const *)0) &&
                      (pxWoken != (SST_Woken *)0));
-    *pxWoken = 0U;
 
     SST_PORT_CRIT_STAT_ISR
     SST_PORT_CRIT_ENTRY_ISR();

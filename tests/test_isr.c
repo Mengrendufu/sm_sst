@@ -57,19 +57,22 @@ static void drain(SST_Task * const me) {
 
 static void test_post_from_isr(void) {
     unsigned int const faults = faultCount;
-    SST_Woken woken;
+    SST_Woken woken = 0U;
 
     // an event into an empty queue must ask the port for a context switch
-    woken = 0xFFU;
     SST_Task_postFromISR(&taskA, &evt1, &woken);
     assert(woken == 1U);
     assert(SST_Task_getQueueUse(1U) == 1U);
 
-    // the queue is no longer empty, so no switch is required
-    woken = 0xFFU;
+    // the second post in the same ISR must preserve the first request
     SST_Task_postFromISR(&taskA, &evt2, &woken);
-    assert(woken == 0U);
+    assert(woken == 1U);
     assert(SST_Task_getQueueUse(1U) == 2U);
+
+    // a fresh ISR posting to the non-empty queue needs no switch
+    woken = 0U;
+    SST_Task_postFromISR(&taskA, &evt1, &woken);
+    assert(woken == 0U);
 
     drain(&taskA);
     assert(faultCount == faults);
@@ -90,42 +93,51 @@ static void test_alloc_and_gc_from_isr(void) {
     assert(faultCount == faults);
 }
 
+static SST_SubscrSet subscrSto[16U];
+
 static void test_tick_from_isr(void) {
     unsigned int const faults = faultCount;
     SST_Woken woken = 0U;
     SST_TimeEvt te;
 
+    SST_PubSub_init(subscrSto, 16U);
     SST_TimeEvt_ctor(&te, 10U, &taskA);
     SST_TimeEvt_arm(&te, 1U, 0U); // one-shot, expires on this tick
 
     SST_TimeEvt_tickFromISR(&woken);
     assert(woken == 1U); // the timeout was posted into an empty queue
+
+    // neither an idle tick nor a publication without subscribers clears it
+    SST_TimeEvt_tickFromISR(&woken);
+    assert(woken == 1U);
+    SST_PubSub_publishFromISR(&evt1, &woken);
+    assert(woken == 1U);
+
     assert(SST_Task_getQueueUse(1U) == 1U);
     assert(!SST_TimeEvt_disarm(&te)); // a one-shot disarms itself
-
     SST_GC(SST_Task_get_(&taskA));
     assert(faultCount == faults);
 }
 
-static SST_SubscrSet subscrSto[16U];
-
 static void test_publish_from_isr_real(void) {
     unsigned int const faults = faultCount;
-    SST_Woken woken = 0xFFU;
+    SST_Woken woken = 0U;
 
     SST_PubSub_init(subscrSto, 16U);
     SST_PubSub_subscribe(&taskA, SIG_PUB);
     SST_PubSub_subscribe(&taskB, SIG_PUB);
 
+    SST_Task_post(&taskA, &evt1); // only task B's queue is empty
     SST_Evt * const e = SST_NEW_FROM_ISR(SST_Evt, SIG_PUB);
     assert(e != (SST_Evt *)0);
 
     SST_PubSub_publishFromISR(e, &woken);
-    assert(woken == 1U); // both target queues were empty
-    assert(SST_Task_getQueueUse(1U) == 1U);
+    assert(woken == 1U); // posting to A after B must preserve B's request
+    assert(SST_Task_getQueueUse(1U) == 2U);
     assert(SST_Task_getQueueUse(2U) == 1U);
     assert(e->refCtr == 2U); // one reference per subscriber queue
 
+    assert(SST_Task_get_(&taskA) == &evt1);
     SST_Evt const * const ea = SST_Task_get_(&taskA);
     SST_Evt const * const eb = SST_Task_get_(&taskB);
     assert(ea == e);
@@ -139,7 +151,7 @@ static void test_publish_from_isr_real(void) {
     SST_PubSub_unsubscribe(&taskA, SIG_PUB);
     SST_PubSub_unsubscribe(&taskB, SIG_PUB);
     SST_Evt * const e2 = SST_NEW_FROM_ISR(SST_Evt, SIG_PUB);
-    woken = 0xFFU;
+    woken = 0U;
     SST_PubSub_publishFromISR(e2, &woken);
     assert(woken == 0U);
     assert(SST_EvtPool_getUse(1U) == 0U);

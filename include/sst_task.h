@@ -70,12 +70,14 @@ void SST_Task_post(SST_Task * const me, SST_Evt const * const e);
 void SST_Task_postLIFO(SST_Task * const me, SST_Evt const * const e);
 
 #if (USE_ISR_API == 1)
-// the "context switch required" flag shared by all SST ISR-side APIs
+// Cumulative context-switch request shared by the SST ISR-side APIs.
+// The caller initializes it to zero at ISR entry,
+// passes it to each operation,
+// then requests a context switch through the port at ISR exit if non-zero.
 //
-// NOTE: 0 = no switch required, non-zero = the port must switch when the ISR
-// returns. The port's SST_TASK_NOTIFY_FROM_ISR_ macro must CONVERT this flag
-// to its own token type; it must not hand this pointer to an RTOS API that
-// expects a different type.
+// SST_TASK_NOTIFY_FROM_ISR_ may set a request but must never clear one.
+// Convert any native RTOS result into this flag; do not pass its address to
+// an RTOS API that expects a different pointer type.
 typedef uint8_t SST_Woken;
 
 void SST_Task_postFromISR(SST_Task * const me, SST_Evt const * const e,

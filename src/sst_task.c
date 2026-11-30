@@ -60,9 +60,8 @@ void SST_Task_start(SST_Task * const me,
     // NOTE: when SST_TaskPrio is wider than 8 bits (mixed host RTOS), only
     // the low byte is the SST logical priority; the high byte is owned by the
     // port / host framework.
-    uint8_t const sstPrio = (uint8_t)prio; // low byte = SST priority
-    DBC_REQUIRE(200, (0U < sstPrio) &&
-                     (sstPrio <= SST_MAX_TASK) &&
+    DBC_REQUIRE(200, (0U < (uint8_t)prio) &&
+                     ((uint8_t)prio <= SST_MAX_TASK) &&
                      (qSto != (SST_Evt const **)0) &&
                      (qLen > 0U));
 
@@ -120,7 +119,6 @@ void SST_Task_postFromISR(SST_Task * const me, SST_Evt const * const e,
 {
     DBC_REQUIRE(270, (me != (SST_Task *)0) && (e != (SST_Evt const *)0) &&
                      (pxWoken != (SST_Woken *)0));
-    *pxWoken = 0U;
 
     SST_PORT_CRIT_STAT_ISR
     SST_PORT_CRIT_ENTRY_ISR();
@@ -131,7 +129,8 @@ void SST_Task_postFromISR(SST_Task * const me, SST_Evt const * const e,
     bool const wasEmpty = SST_EQueue_isEmpty(&me->eQueue); // before the post
     (void)SST_EQueue_insert_(&me->eQueue, e);
     if (wasEmpty) { // was the task queue empty before the post?
-        SST_TASK_NOTIFY_FROM_ISR_(me, pxWoken); // wake the task on ISR exit
+        // accumulate any switch request
+        SST_TASK_NOTIFY_FROM_ISR_(me, pxWoken);
     }
 
     SST_PORT_CRIT_EXIT_ISR();

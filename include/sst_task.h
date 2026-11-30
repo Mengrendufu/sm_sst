@@ -59,10 +59,11 @@ void SST_Task_ctor(SST_Task * const me,
                    SST_Handler const init,
                    SST_Handler const dispatch);
 
+// ie is optional: it is the initialization parameter for the init handler,
+// so pass (SST_Evt const *)0 when the AO needs none
 void SST_Task_start(SST_Task * const me,
                     SST_TaskPrio const prio,
-                    SST_Evt const ** const qSto,
-                    uint16_t const qLen,
+                    SST_Evt const ** const qSto, uint16_t const qLen,
                     SST_Evt const * const ie);
 
 void SST_Task_post(SST_Task * const me, SST_Evt const * const e);

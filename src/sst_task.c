@@ -52,7 +52,10 @@ void SST_Task_start(SST_Task * const me,
     // - the SST priority (the low byte of the composite priority) must be
     //   greater than zero and must fit in the task registry
     // - the queue storage and length must be provided
-    // - the initial event must be provided
+    //
+    // NOTE: the initial event 'ie' is optional -- it is the initialization
+    // parameter handed to the init handler, so (SST_Evt const *)0 means "this
+    // AO needs none". Anything else is the AO's own contract with its caller.
     //
     // NOTE: when SST_TaskPrio is wider than 8 bits (mixed host RTOS), only
     // the low byte is the SST logical priority; the high byte is owned by the
@@ -61,8 +64,7 @@ void SST_Task_start(SST_Task * const me,
     DBC_REQUIRE(200, (0U < sstPrio) &&
                      (sstPrio <= SST_MAX_TASK) &&
                      (qSto != (SST_Evt const **)0) &&
-                     (qLen > 0U) &&
-                     (ie != (SST_Evt const *)0));
+                     (qLen > 0U));
 
     //! @pre the task must have been constructed (the ports dispatch blindly)
     DBC_REQUIRE(230,

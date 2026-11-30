@@ -83,6 +83,23 @@ static void test_start(void) {
     assert(faultCount == 0U);
 }
 
+// the initial event is optional: NULL means the AO gets no parameter
+static void test_start_no_initial(void) {
+    static SST_Evt const *qC[QLEN];
+    static SST_Task taskC;
+
+    SST_Task_ctor(&taskC, handlerInit, handlerDispatch);
+    SST_Task_start(&taskC, SST_PRIO(4U, 0U), qC, QLEN,
+                   (SST_Evt const *)0);
+
+    assert(initMe_ == &taskC);
+    assert(initEvt_ == (SST_Evt const *)0);
+    assert(SST_Task_getQueueUse(4U) == 0U);
+    assert(faultCount == 0U);
+
+    SST_Task_unregister_(&taskC); // free the priority for the later tests
+}
+
 static void test_post_get(void) {
     unsigned int const faults = faultCount;
 
@@ -231,6 +248,7 @@ int main(void) {
     SST_Task_start(&taskA, SST_PRIO(1U, 24U), qA, QLEN, &evt1);
 
     test_start();
+    test_start_no_initial();
     test_post_get();
     test_post_full();
     test_post_lifo();

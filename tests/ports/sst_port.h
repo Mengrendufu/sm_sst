@@ -11,25 +11,10 @@
 // channel through which the core reads the configuration -- the core never
 // names "sst_config.h" itself, so one port can serve several applications.
 // The values below are the defaults used by the host tests
-#ifndef SST_MAX_TASK
-#define SST_MAX_TASK 8U
-#endif
-
-#ifndef SST_EVT_POOL_NUM
-#define SST_EVT_POOL_NUM 0U
-#endif
-
-#ifndef SST_MPOOL_CTR_SIZE
-#define SST_MPOOL_CTR_SIZE 2U
-#endif
-
-#ifndef SST_EQUEUE_CTR_SIZE
-#define SST_EQUEUE_CTR_SIZE 1U
-#endif
-
-#ifndef SST_TIMEEVT_CTR_SIZE
-#define SST_TIMEEVT_CTR_SIZE 2U
-#endif
+// "sst_config.h" is distributed with the APPLICATION: the port header is the
+// only channel through which the SST core reads the configuration, so every
+// application ships its own file (the tests ship tests/sst_config.h)
+#include "sst_config.h"
 
 // SST build options (set to 1 to enable, keep 0 to disable)
 //   USE_ISR_API       - the *FromISR APIs (post / publish / tick)
@@ -80,8 +65,7 @@ typedef uint16_t SST_TaskPrio;
 // the SST scheduler lock key type
 typedef uint32_t SST_LockKey;
 
-// host-only observation hooks for the tests
-extern SST_TaskPrio SST_portPrio_;      // last priority seen by the port
-extern void (*SST_portOnIdleFn_)(void); // optional SST_Kernel_onIdle hook
+// host-only observation hook for the tests
+extern SST_TaskPrio SST_portPrio_; // last priority seen by the port
 
 #endif // SST_PORT_H_

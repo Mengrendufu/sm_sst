@@ -30,6 +30,7 @@
 
 #include "sst_port.h" // SST_EVT_POOL_NUM
 
+// the configured # of event pools must fit the poolId field
 #if (SST_EVT_POOL_NUM > 8U)
 #error "SST_EVT_POOL_NUM must be in range 0..8"
 #endif

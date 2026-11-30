@@ -10,8 +10,7 @@
 
 DBC_MODULE_NAME("sst_port") // for DBC assertions in this module
 
-SST_TaskPrio SST_portPrio_;             // last priority seen by the port
-void (*SST_portOnIdleFn_)(void);        // hook of the idle loop
+SST_TaskPrio SST_portPrio_; // last priority seen by the port
 
 // SST Task facilities -----------------------------------------------------
 void SST_Task_setPrio(SST_Task * const me, SST_TaskPrio prio) {
@@ -24,21 +23,6 @@ void SST_Task_setPrio(SST_Task * const me, SST_TaskPrio prio) {
 }
 
 // SST kernel port hooks ----------------------------------------------------
-void SST_Kernel_init(void) {
-}
-
-void SST_Kernel_start(void) {
-}
-
-void SST_Kernel_onStart(void) {
-}
-
-void SST_Kernel_onIdle(void) {
-    if (SST_portOnIdleFn_ != (void (*)(void))0) {
-        (*SST_portOnIdleFn_)();
-    }
-}
-
 SST_LockKey SST_Kernel_lock(SST_TaskPrio const ceiling) {
     (void)ceiling;
     return (SST_LockKey)0;

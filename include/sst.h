@@ -26,6 +26,10 @@
 #ifndef SST_H_
 #define SST_H_
 
+// Configuration (per application, in its own "sst_config.h" on the include
+// path -- see the example):
+//   SST_MAX_TASK, SST_EVT_POOL_NUM, SST_MPOOL_CTR_SIZE,
+//   SST_EQUEUE_CTR_SIZE, SST_TIMEEVT_CTR_SIZE
 #include "sst_helpers.h"
 #include "sst_clz.h"
 #include "sst_mpool.h"

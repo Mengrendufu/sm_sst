@@ -31,9 +31,10 @@
 #include "sst_evt.h"
 #include "sst_equeue.h"
 
+// the configured # of task priorities must fit the registry bitmask
 #if ((SST_MAX_TASK == 0U) || (SST_MAX_TASK > 32U))
 #error "SST_MAX_TASK must be in range 1..32"
-#endif // ((SST_MAX_TASK == 0U) || (SST_MAX_TASK > 32U))
+#endif
 
 typedef struct SST_Task SST_Task;
 typedef void (*SST_Handler)(SST_Task * const me, SST_Evt const * const e);

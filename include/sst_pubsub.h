@@ -33,7 +33,7 @@
 
 typedef uint32_t SST_SubscrSet;
 
-void SST_PubSub_init(SST_SubscrSet * const subscrSto, 
+void SST_PubSub_init(SST_SubscrSet * const subscrSto,
                      SST_Signal const maxPubSig);
 void SST_PubSub_subscribe(SST_Task const * const me, SST_Signal const sig);
 void SST_PubSub_unsubscribe(SST_Task const * const me, SST_Signal const sig);

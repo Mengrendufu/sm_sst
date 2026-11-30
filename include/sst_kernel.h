@@ -29,10 +29,19 @@
 #include "sst_port.h" // SST_LockKey, SST_TaskPrio
 #include "sst_task.h"
 
+// the port ships the platform mechanism, the application (BSP) decides what
+// to bring up:
+//   SST_Kernel_init()    -> port:  platform init, called once by the
+//                                  application before SST_Task_start()
+//   SST_Kernel_start()   -> port:  start the kernel / scheduler
+//   SST_Kernel_onStart() -> BSP:   enable the board interrupts
+//   SST_Kernel_onIdle()  -> BSP:   one idle pass (sleep, watchdog, ...)
+//   SST_Kernel_run()     -> core:  start, onStart, then the idle loop
+//                                  (never returns)
 void SST_Kernel_init(void);
-
-int  SST_Kernel_run(void);
 void SST_Kernel_start(void);
+int  SST_Kernel_run(void);
+
 void SST_Kernel_onStart(void);
 void SST_Kernel_onIdle(void);
 

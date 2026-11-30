@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bsp_stub.h"     // the application/BSP side kernel hooks
 #include "sst.h"
 #include "sst_task_attrs.h" // whitebox view of the task registry
 
@@ -215,14 +216,14 @@ static void onIdleHook(void) {
 }
 
 static void test_kernel_run(void) {
-    SST_portOnIdleFn_ = onIdleHook;
+    SST_bspOnIdleFn_ = onIdleHook;
     idleCount = 0U;
     if (setjmp(idleEnv) == 0) {
         (void)SST_Kernel_run();
         assert(0); // SST_Kernel_run() must not return
     }
     assert(idleCount == 3U);
-    SST_portOnIdleFn_ = (void (*)(void))0;
+    SST_bspOnIdleFn_ = (void (*)(void))0;
 }
 
 int main(void) {

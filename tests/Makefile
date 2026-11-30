@@ -8,10 +8,21 @@ OUT     := build
 TESTS := test_helpers test_mpool test_equeue test_evt test_task test_services \
          test_priority test_isr test_port_contract test_port_posix
 
-.PHONY: all run clean
+.PHONY: all check run clean
 all: run
 
-run: $(addprefix $(OUT)/,$(TESTS))
+# the SST core must stay free of the third-party components: the examples
+# and the applications combine them, the core never references them
+check:
+	@if grep -rn 'sm_hsm\|SM_[A-Za-z]\|3rd_party' ../src ../include >/dev/null; then \
+	    echo "FAIL: ../src or ../include references a third-party component"; \
+	    grep -rn 'sm_hsm\|SM_[A-Za-z]\|3rd_party' ../src ../include; \
+	    exit 1; \
+	else \
+	    echo "ok: the SST core is free of third-party components"; \
+	fi
+
+run: check $(addprefix $(OUT)/,$(TESTS))
 	@for t in $(TESTS); do echo "== $$t"; ./$(OUT)/$$t || exit 1; done
 
 $(OUT):

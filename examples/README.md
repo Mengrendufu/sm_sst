@@ -31,6 +31,17 @@ first thing a reader does.
     ├── Makefile       // links ../../../src and ../../../ports/<port>
     └── README.md
 
+## third-party components
+
+An example may use an external component through `3rd_party/` (git
+submodules). After cloning, fetch them with
+
+    git submodule update --init --recursive
+
+`3rd_party/sm_hsm` is the hierarchical state machine engine used by the
+AO+HSM examples. The SST core itself never references `3rd_party/` -- that is
+what the `check` target of `tests/Makefile` asserts.
+
 ## ports
 
 | port | state | notes |

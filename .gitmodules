@@ -1,0 +1,3 @@
+[submodule "3rd_party/sm_hsm"]
+	path = 3rd_party/sm_hsm
+	url = git@github.com:Mengrendufu/sm_hsm.git

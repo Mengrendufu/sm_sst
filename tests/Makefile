@@ -1,0 +1,68 @@
+# Super-Simple Tasker (SST/C) -- host contract tests
+CC      ?= gcc
+CFLAGS  ?= -std=c11 -Wall -Wextra -Werror -g
+INC     := -I../include -Iports
+SRC     := ../src
+OUT     := build
+
+TESTS := test_helpers test_mpool test_equeue test_evt test_task test_services \
+         test_priority test_isr
+
+.PHONY: all run clean
+all: run
+
+run: $(addprefix $(OUT)/,$(TESTS))
+	@for t in $(TESTS); do echo "== $$t"; ./$(OUT)/$$t || exit 1; done
+
+$(OUT):
+	mkdir -p $(OUT)
+
+# header-only helper macros
+$(OUT)/test_helpers: test_helpers.c | $(OUT)
+	$(CC) $(CFLAGS) $(INC) -o $@ $^
+
+# L0: no event pools needed
+$(OUT)/test_mpool: test_mpool.c $(SRC)/sst_mpool.c | $(OUT)
+	$(CC) $(CFLAGS) $(INC) -o $@ $^
+
+# L1: event pools enabled to cover the reference counter
+$(OUT)/test_equeue: test_equeue.c $(SRC)/sst_equeue.c $(SRC)/sst_evt.c \
+                    $(SRC)/sst_mpool.c $(SRC)/sst_evt_attrs.c | $(OUT)
+	$(CC) $(CFLAGS) $(INC) -DSST_EVT_POOL_NUM=2 -o $@ $^
+
+$(OUT)/test_evt: test_evt.c $(SRC)/sst_evt.c $(SRC)/sst_mpool.c \
+                 $(SRC)/sst_equeue.c $(SRC)/sst_evt_attrs.c | $(OUT)
+	$(CC) $(CFLAGS) $(INC) -DSST_EVT_POOL_NUM=2 -o $@ $^
+
+# L2: task and kernel only
+$(OUT)/test_task: test_task.c $(SRC)/sst_task.c $(SRC)/sst_equeue.c \
+                  $(SRC)/sst_kernel.c $(SRC)/sst_task_attrs.c \
+                  ports/sst_port.c | $(OUT)
+	$(CC) $(CFLAGS) $(INC) -o $@ $^
+
+# L3: the AO services on top of the core
+$(OUT)/test_services: test_services.c $(SRC)/sst_task.c $(SRC)/sst_kernel.c \
+    $(SRC)/sst_equeue.c $(SRC)/sst_evt.c $(SRC)/sst_mpool.c \
+    $(SRC)/sst_time_evt.c $(SRC)/sst_defer.c $(SRC)/sst_pubsub.c \
+    $(SRC)/sst_task_attrs.c $(SRC)/sst_evt_attrs.c \
+    $(SRC)/sst_pubsub_attrs.c $(SRC)/sst_time_evt_attrs.c \
+    ports/sst_port.c | $(OUT)
+	$(CC) $(CFLAGS) $(INC) -DSST_EVT_POOL_NUM=2 -o $@ $^
+
+# composite task priority contract
+$(OUT)/test_priority: priority/test_priority.c $(SRC)/sst_task.c \
+                      $(SRC)/sst_equeue.c $(SRC)/sst_task_attrs.c \
+                      ports/sst_port.c | $(OUT)
+	$(CC) $(CFLAGS) $(INC) -I. -o $@ $^
+
+# ISR-side APIs (USE_ISR_API=1 + USE_ISR_POOL_API=1)
+$(OUT)/test_isr: test_isr.c $(SRC)/sst_task.c $(SRC)/sst_kernel.c \
+    $(SRC)/sst_equeue.c $(SRC)/sst_evt.c $(SRC)/sst_mpool.c \
+    $(SRC)/sst_time_evt.c $(SRC)/sst_pubsub.c $(SRC)/sst_task_attrs.c \
+    $(SRC)/sst_evt_attrs.c $(SRC)/sst_pubsub_attrs.c \
+    $(SRC)/sst_time_evt_attrs.c ports/sst_port.c | $(OUT)
+	$(CC) $(CFLAGS) $(INC) -DSST_EVT_POOL_NUM=2 -DUSE_ISR_API=1 \
+	    -DUSE_ISR_POOL_API=1 -o $@ $^
+
+clean:
+	rm -rf $(OUT)

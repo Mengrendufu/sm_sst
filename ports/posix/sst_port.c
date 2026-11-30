@@ -88,10 +88,14 @@ void SST_Task_setPrio(SST_Task * const me, SST_TaskPrio prio) {
     me->prio = prio;
 
     DBC_ALLEGE(220,
-        pthread_cond_init(&me->osCond, (pthread_condattr_t *)0) == 0);
+        pthread_cond_init(&me->osCond, (pthread_condattr_t *)0)
+        == 0
+    );
     DBC_ALLEGE(230,
         pthread_create(&me->thread, (pthread_attr_t *)0,
-                       &SST_portThread_, me) == 0);
+                       &SST_portThread_, me)
+        == 0
+    );
     me->threadCreated = true;
 }
 

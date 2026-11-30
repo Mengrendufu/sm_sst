@@ -43,8 +43,8 @@ void SST_MPool_init(SST_MPool * const me,
     // the block size must fit in SST_MPoolSize after rounding up to a whole
     // number of free links
     DBC_REQUIRE(105,
-                (uint32_t)blockSize <=
-                    ((uint32_t)0x10000U - (uint32_t)sizeof(void *)));
+        (uint32_t)blockSize <= ((uint32_t)0x10000U - (uint32_t)sizeof(void *))
+    );
 
     me->start = (void **)poolSto;
     me->freeHead = me->start;

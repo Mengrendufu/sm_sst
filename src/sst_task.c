@@ -36,8 +36,8 @@ void SST_Task_ctor(SST_Task * const me,
                    SST_Handler const dispatch)
 {
     //! @pre both handlers must be provided -- the ports call them blindly
-    DBC_REQUIRE(150,
-                (init != (SST_Handler)0) && (dispatch != (SST_Handler)0));
+    DBC_REQUIRE(150, (init != (SST_Handler)0) &&
+                     (dispatch != (SST_Handler)0));
 
     me->init = init;
     me->dispatch = dispatch;
@@ -66,9 +66,8 @@ void SST_Task_start(SST_Task * const me,
                      (qLen > 0U));
 
     //! @pre the task must have been constructed (the ports dispatch blindly)
-    DBC_REQUIRE(230,
-                (me->init != (SST_Handler)0) &&
-                (me->dispatch != (SST_Handler)0));
+    DBC_REQUIRE(230, (me->init != (SST_Handler)0) &&
+                     (me->dispatch != (SST_Handler)0));
 
     SST_Task_setPrio(me, prio);   // port-specific priority assignment
     SST_Task_register_(me);       // publish the task in the registry
@@ -117,7 +116,8 @@ void SST_Task_postLIFO(SST_Task * const me, SST_Evt const * const e) {
 void SST_Task_postFromISR(SST_Task * const me, SST_Evt const * const e,
                           SST_Woken * const pxWoken)
 {
-    DBC_REQUIRE(270, (me != (SST_Task *)0) && (e != (SST_Evt const *)0) &&
+    DBC_REQUIRE(270, (me != (SST_Task *)0) &&
+                     (e != (SST_Evt const *)0) &&
                      (pxWoken != (SST_Woken *)0));
 
     SST_PORT_CRIT_STAT_ISR

@@ -85,8 +85,9 @@ void SST_EvtPool_init(void * const poolSto,
         // event pools must be initialized in the increasing order of their
         // event sizes
         DBC_REQUIRE(110,
-                    SST_MPool_getBlockSize(&SST_evtAttrs_.pools[poolId - 1U])
-                        < evtSize);
+            SST_MPool_getBlockSize(&SST_evtAttrs_.pools[poolId - 1U])
+            < evtSize
+        );
     }
     SST_evtAttrs_.maxPool = (uint8_t)(poolId + 1U); // one more pool
 

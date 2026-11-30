@@ -24,11 +24,14 @@ first thing a reader does.
 ## adding an example
 
     examples/<port>/<example>/
-    ├── main.c         // the startup order
-    ├── <ao>.c/.h      // the active object(s)
-    ├── bsp.c/.h       // the board: peripherals, time base, kernel hooks
-    ├── sst_config.h   // the application's own SST configuration
-    ├── Makefile       // links ../../../src and ../../../ports/<port>
+    ├── main.c           // the startup order
+    ├── <ao>.c/.h        // the active object: task, queue, signals, dispatch,
+    │                    //     and the state machine below it
+    ├── bsp.c/.h         // the board: peripherals, time base, kernel hooks
+    ├── sst_config.h     // the application's own SST configuration
+    ├── sm_port.h        // the application's state machine port
+    ├── application_signals.h // the common (published) signal space
+    ├── Makefile         // links ../../../src and ../../../ports/<port>
     └── README.md
 
 ## third-party components

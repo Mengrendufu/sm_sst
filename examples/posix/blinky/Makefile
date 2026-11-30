@@ -2,9 +2,9 @@
 CC      ?= cc
 CFLAGS  ?= -std=c11 -Wall -Wextra -Werror -g
 
-CORE    := ../../src
-PORT    := ../../ports/posix
-INC     := -I. -I../../include -I$(PORT)
+CORE    := ../../../src
+PORT    := ../../../ports/posix
+INC     := -I. -I../../../include -I$(PORT)
 OUT     := build
 
 APP_SRC := main.c blinky.c bsp.c

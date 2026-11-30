@@ -70,7 +70,7 @@ void SST_PubSub_subscribe(SST_Task const * const me, SST_Signal const sig) {
     DBC_REQUIRE(410, SST_taskAttrs_.tasks[p] == me);
 
     // the subscribed signal must be below the maximum of published signals
-    DBC_REQUIRE(420, (0U < sig) && (sig < SST_pubSubAttrs_.maxPubSig));
+    DBC_REQUIRE(420, sig < SST_pubSubAttrs_.maxPubSig);
 
     // insert the task's priority into the subscriber set for the signal
     SST_pubSubAttrs_.subscrList[sig] |= (SST_SubscrSet)1U << (p - 1U);
@@ -91,7 +91,7 @@ void SST_PubSub_unsubscribe(SST_Task const * const me, SST_Signal const sig) {
     DBC_REQUIRE(510, SST_taskAttrs_.tasks[p] == me);
 
     // the unsubscribed signal must be below the maximum of published signals
-    DBC_REQUIRE(520, (0U < sig) && (sig < SST_pubSubAttrs_.maxPubSig));
+    DBC_REQUIRE(520, sig < SST_pubSubAttrs_.maxPubSig);
 
     // remove the task's priority from the subscriber set for the signal
     SST_pubSubAttrs_.subscrList[sig] &= ~((SST_SubscrSet)1U << (p - 1U));
@@ -128,10 +128,8 @@ void SST_PubSub_publish(SST_Evt const * const e) {
     // the published event must be valid
     DBC_REQUIRE(600, e != (SST_Evt const *)0);
 
-    // the published event signal must be a user signal below the maximum
-    // NOTE: signal 0 is reserved (see SST_Evt_ctor() and SST_TimeEvt_ctor())
-    DBC_REQUIRE(610, (0U < e->sig) &&
-                     (e->sig < SST_pubSubAttrs_.maxPubSig));
+    // the published event signal must be below the maximum
+    DBC_REQUIRE(610, e->sig < SST_pubSubAttrs_.maxPubSig);
 
     // make a local, modifiable copy of the subscriber set
     SST_SubscrSet subscr = SST_pubSubAttrs_.subscrList[e->sig];
@@ -196,9 +194,8 @@ void SST_PubSub_publishFromISR(SST_Evt const * const e,
     SST_PORT_CRIT_STAT_ISR
     SST_PORT_CRIT_ENTRY_ISR();
 
-    // the published event signal must be a user signal below the maximum
-    DBC_REQUIRE(910, (0U < e->sig) &&
-                     (e->sig < SST_pubSubAttrs_.maxPubSig));
+    // the published event signal must be below the maximum
+    DBC_REQUIRE(910, e->sig < SST_pubSubAttrs_.maxPubSig);
 
     // make a local, modifiable copy of the subscriber set
     SST_SubscrSet subscr = SST_pubSubAttrs_.subscrList[e->sig];

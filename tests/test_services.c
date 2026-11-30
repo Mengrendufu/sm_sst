@@ -95,6 +95,21 @@ static void test_time_evt_periodic(void) {
     assert(faultCount == 0U);
 }
 
+// signal 0 is an ordinary signal: no value is reserved in the core
+static void test_time_evt_sig_zero(void) {
+    SST_TimeEvt te;
+    SST_TimeEvt_ctor(&te, 0U, &taskA);
+
+    SST_TimeEvt_arm(&te, 1U, 0U); // one-shot, expires on this tick
+    SST_TimeEvt_tick();
+    assert(SST_Task_getQueueUse(1U) == 1U);
+
+    SST_Evt const * const e = SST_Task_get_(&taskA);
+    assert(e == &te.super);
+    assert(e->sig == 0U);
+    assert(faultCount == 0U);
+}
+
 // -- Defer ----------------------------------------------------------------
 static SST_EQueue deferQ;
 static SST_Evt const *dqSto[2U];
@@ -178,11 +193,14 @@ static void test_pubsub(void) {
     assert(SST_EvtPool_getUse(1U) == 0U);
     assert(faultCount == 0U);
 
-    // signal 0 is reserved, so it must not be published (NOTE: the DBC fault
-    // is fatal in the real system, so this case runs last)
+    // signal 0 is an ordinary signal: subscribe, publish, receive
+    SST_PubSub_subscribe(&taskA, 0U);
     SST_Evt const zero = SST_EVT_INITIALIZER(0);
     SST_PubSub_publish(&zero);
-    assert(faultCount == 1U);
+    assert(SST_Task_getQueueUse(1U) == 1U);
+    assert(SST_Task_get_(&taskA) == &zero);
+    SST_PubSub_unsubscribe(&taskA, 0U);
+    assert(faultCount == 0U);
 }
 
 // an event pool with 16-byte blocks is enough for all tests above
@@ -194,6 +212,7 @@ int main(void) {
 
     test_time_evt_one_shot();
     test_time_evt_periodic();
+    test_time_evt_sig_zero();
     test_defer_recall();
     test_flush_deferred();
     test_pubsub();

@@ -143,6 +143,17 @@ static void test_publish_from_isr_real(void) {
     SST_PubSub_publishFromISR(e2, &woken);
     assert(woken == 0U);
     assert(SST_EvtPool_getUse(1U) == 0U);
+
+    // signal 0 is an ordinary signal, also from an ISR
+    SST_PubSub_subscribe(&taskA, 0U);
+    SST_Evt * const e0 = SST_NEW_FROM_ISR(SST_Evt, 0U);
+    woken = 0U;
+    SST_PubSub_publishFromISR(e0, &woken);
+    assert(woken == 1U);
+    assert(SST_Task_get_(&taskA) == e0);
+    SST_GC_FROM_ISR(e0);
+    SST_PubSub_unsubscribe(&taskA, 0U);
+    assert(SST_EvtPool_getUse(1U) == 0U);
     assert(faultCount == faults);
 }
 

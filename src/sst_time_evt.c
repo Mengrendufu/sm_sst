@@ -38,7 +38,6 @@ void SST_TimeEvt_ctor(SST_TimeEvt * const me,
                       SST_Signal const sig,
                       SST_Task * const task)
 {
-    DBC_REQUIRE(100, sig != 0U);
     DBC_REQUIRE(110, task != (SST_Task *)0);
 
     SST_Evt_ctor(&me->super, sig); // the superclass' ctor

@@ -5,7 +5,6 @@
 #include "bsp.h"
 
 //============================================================================
-#define BLINKY_QUEUE_LEN 8U
 #define BLINK_PERIOD (BSP_TICKS_PER_SEC / 2U)
 
 //============================================================================
@@ -18,7 +17,7 @@ typedef struct {
 static Blinky Blinky_inst_;
 SST_Task * const AO_Blinky = &Blinky_inst_.super;
 
-// HSM =======================================================================
+// HSM declaration ===========================================================
 // TOP-init
 static SM_StatePtr Blinky_TOP_initial_(SM_Hsm * const me) SM_HSM_RETT;
 
@@ -63,13 +62,13 @@ void Blinky_ctor(void) {
 }
 
 void Blinky_start(void) {
-    static SST_Evt const *l_queue[BLINKY_QUEUE_LEN];
+    static SST_Evt const *l_queue[8U];
     SST_Task_start(AO_Blinky, (SST_TaskPrio)1U,
                    l_queue, (uint16_t)ARRAY_NELEM(l_queue),
                    (SST_Evt const *)0);
 }
 
-// HSM =======================================================================
+// HSM implementation ========================================================
 // TOP-init
 static SM_StatePtr Blinky_TOP_initial_(SM_Hsm * const me) SM_HSM_RETT {
     Blinky * const ao = container_of(me, Blinky, sm_hsm_);

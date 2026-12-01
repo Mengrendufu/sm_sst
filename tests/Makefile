@@ -1,5 +1,6 @@
 # Super-Simple Tasker (SST/C) -- host contract tests
 CC      ?= gcc
+WIN32_CC ?= x86_64-w64-mingw32-gcc
 CFLAGS  ?= -std=c11 -Wall -Wextra -Werror -g
 INC     := -I../include -I. -Iports
 SRC     := ../src
@@ -8,7 +9,7 @@ OUT     := build
 TESTS := test_helpers test_mpool test_equeue test_evt test_task test_services \
          test_priority test_isr test_port_contract test_port_posix
 
-.PHONY: all check run clean
+.PHONY: all check run win32 clean
 all: run
 
 # the SST core must stay free of the third-party components: the examples
@@ -93,6 +94,14 @@ $(OUT)/test_port_posix: test_port_posix.c $(SRC)/sst_task.c \
     $(SRC)/sst_pubsub_attrs.c $(SRC)/sst_time_evt_attrs.c \
     ../ports/posix/sst_port.c | $(OUT)
 	$(CC) $(CFLAGS) -I../ports/posix -pthread $(INC) -o $@ $^
+
+# the Win32 port test is separate from the default host suite
+win32: $(OUT)/test_port_win32.exe
+
+$(OUT)/test_port_win32.exe: test_port_win32.c $(SRC)/sst_task.c \
+    $(SRC)/sst_equeue.c $(SRC)/sst_pubsub.c $(SRC)/sst_task_attrs.c \
+    $(SRC)/sst_pubsub_attrs.c ../ports/win32/sst_port.c | $(OUT)
+	$(WIN32_CC) $(CFLAGS) -I../ports/win32 $(INC) -o $@ $^
 
 clean:
 	rm -rf $(OUT)

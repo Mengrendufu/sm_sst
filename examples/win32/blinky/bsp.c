@@ -1,0 +1,61 @@
+//============================================================================
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "sst.h"
+#include "dbc_assert.h"
+#include "sm_assert.h"
+#include "bsp.h"
+
+//============================================================================
+#if !defined(DBC_DISABLE) || !defined(SM_DBC_DISABLE)
+static _Noreturn void BSP_fault_(char const * const module, int const label) {
+    (void)fprintf(stderr, "contract violated: %s:%d\n", module, label);
+    (void)fflush(stderr);
+    (void)abort();
+}
+#endif
+
+#ifndef DBC_DISABLE
+DBC_NORETURN
+void DBC_fault_handler(char const * const module, int const label) {
+    BSP_fault_(module, label);
+}
+#endif // ndef DBC_DISABLE
+
+#ifndef SM_DBC_DISABLE
+SM_NORETURN
+void SM_onAssert(char const * const module, int const label) {
+    BSP_fault_(module, label);
+}
+#endif // ndef SM_DBC_DISABLE
+
+//============================================================================
+void BSP_init(void) {
+}
+
+void BSP_ledOn(void) {
+    (void)printf("blinky: LED on\n");
+    (void)fflush(stdout);
+}
+
+void BSP_ledOff(void) {
+    (void)printf("blinky: LED off\n");
+    (void)fflush(stdout);
+}
+
+//============================================================================
+void SST_Kernel_init(void) {
+}
+
+void SST_Kernel_start(void) {
+    SST_portKernelStart_(); // release the AO threads of the Win32 port
+}
+
+void SST_Kernel_onStart(void) {
+}
+
+void SST_Kernel_onIdle(void) {
+    Sleep(1000U / BSP_TICKS_PER_SEC);
+    SST_TimeEvt_tick();
+}

@@ -52,4 +52,4 @@ what the `check` target of `tests/Makefile` asserts.
 | `ports/posix` | implemented | one pthread per task, runs on the host |
 | `ports/arm-cm` | planned | tasks as NVIC interrupts |
 | `ports/freertos` | planned | one FreeRTOS task per SST task |
-| `ports/win32` | planned | Windows threads |
+| `ports/win32` | implemented | one Windows thread per task; [Blinky](win32/blinky) |

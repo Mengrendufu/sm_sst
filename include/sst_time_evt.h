@@ -36,8 +36,6 @@
 typedef uint16_t SST_TCtr;
 #elif (SST_TIMEEVT_CTR_SIZE == 4U)
 typedef uint32_t SST_TCtr;
-#else
-#error "SST_TIMEEVT_CTR_SIZE must be 2U or 4U"
 #endif
 
 typedef struct SST_TimeEvt SST_TimeEvt;

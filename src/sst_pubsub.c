@@ -103,9 +103,7 @@ void SST_PubSub_unsubscribe(SST_Task const * const me, SST_Signal const sig) {
 // the next subscriber of the multicast, highest priority first
 //
 // NOTE: caller-locked (the subscriber registry is read here)
-static SST_Task *SST_PubSub_next_(SST_SubscrSet * const psubscr,
-                                  uint8_t * const pp)
-{
+static SST_Task *SST_PubSub_next_(SST_SubscrSet * const psubscr) {
     if (*psubscr == (SST_SubscrSet)0) { // no more subscribers?
         return (SST_Task *)0;
     }
@@ -117,7 +115,6 @@ static SST_Task *SST_PubSub_next_(SST_SubscrSet * const psubscr,
 
     SST_Task * const target = SST_taskAttrs_.tasks[p];
     *psubscr &= ~((SST_SubscrSet)1U << (p - 1U)); // handled
-    *pp = p;
     return target;
 }
 //............................................................................
@@ -151,15 +148,14 @@ void SST_PubSub_publish(SST_Evt const * const e) {
     if (subscr != (SST_SubscrSet)0) { // any subscribers?
         // (Stack Resource Policy)
         // lock the SST scheduler up to the highest subscriber's priority
-        SST_LockKey const lockKey =
-            SST_Kernel_lock((SST_TaskPrio)SST_LOG2(subscr));
+        SST_SCHED_STAT
+        SST_SCHED_LOCK((SST_TaskPrio)SST_LOG2(subscr));
 
-        uint8_t p;
         for (;;) {
             SST_PORT_CRIT_STAT
             SST_PORT_CRIT_ENTRY();
 
-            SST_Task * const target = SST_PubSub_next_(&subscr, &p);
+            SST_Task * const target = SST_PubSub_next_(&subscr);
 
             SST_PORT_CRIT_EXIT();
 
@@ -172,7 +168,7 @@ void SST_PubSub_publish(SST_Evt const * const e) {
             SST_Task_post(target, e);
         }
 
-        SST_Kernel_unlock(lockKey);
+        SST_SCHED_UNLOCK();
     }
 
     // the garbage collection step decrements the reference counter and
@@ -180,9 +176,6 @@ void SST_PubSub_publish(SST_Evt const * const e) {
     SST_GC(e);
 }
 #if (USE_ISR_API == 1)
-#if (SST_EVT_POOL_NUM > 0U) && (USE_ISR_POOL_API != 1)
-#error "USE_ISR_API with event pools needs USE_ISR_POOL_API"
-#endif
 //............................................................................
 void SST_PubSub_publishFromISR(SST_Evt const * const e,
                                SST_Woken * const pxWoken)
@@ -209,12 +202,11 @@ void SST_PubSub_publishFromISR(SST_Evt const * const e,
 
     // NOTE: no scheduler lock in an ISR -- the ISR itself is the highest
     // priority context that can touch the queues
-    uint8_t p;
     for (;;) {
         SST_PORT_CRIT_STAT_ISR
         SST_PORT_CRIT_ENTRY_ISR();
 
-        SST_Task * const target = SST_PubSub_next_(&subscr, &p);
+        SST_Task * const target = SST_PubSub_next_(&subscr);
 
         SST_PORT_CRIT_EXIT_ISR();
 
@@ -224,8 +216,6 @@ void SST_PubSub_publishFromISR(SST_Evt const * const e,
         SST_Task_postFromISR(target, e, pxWoken);
     }
 
-#if (SST_EVT_POOL_NUM > 0U)
     SST_GC_FROM_ISR(e); // recycle the event if the counter drops to zero
-#endif
 }
 #endif // (USE_ISR_API == 1)

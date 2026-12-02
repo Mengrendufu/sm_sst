@@ -22,25 +22,25 @@ SST_Task * const AO_Blinky = &Blinky_inst_.super;
 static SM_StatePtr Blinky_TOP_initial_(SM_Hsm * const me) SM_HSM_RETT;
 
 // off
-static void Blinky_off_entry_(SM_Hsm *me);
-static SM_RetState Blinky_off_(void *me, SST_Evt const *e) SM_HSM_RETT;
+static void Blinky_off_entry_(SM_Hsm * const me) SM_HSM_RETT;
+static SM_RetState Blinky_off_(SM_Hsm * const me, SST_Evt const * const e) SM_HSM_RETT;
 SM_HsmState SM_HSM_ROM Blinky_off = {
-    (SM_StatePtr)SM_HSM_TOP,                // super
-    (SM_InitHandler)NULL,                   // init_
-    (SM_ActionHandler)&Blinky_off_entry_,    // entry_
-    (SM_ActionHandler)NULL,                 // exit_
-    (SM_StateHandler)&Blinky_off_           // handler
+    (SM_StatePtr)SM_HSM_TOP,              // super
+    (SM_InitHandler)NULL,    // init_
+    (SM_ActionHandler)&Blinky_off_entry_, // entry_
+    (SM_ActionHandler)NULL,  // exit_
+    (SM_StateHandler)&Blinky_off_         // handler
 };
 
 // on
-static void Blinky_on_entry_(SM_Hsm *me);
-static SM_RetState Blinky_on_(void *me, SST_Evt const *e) SM_HSM_RETT;
+static void Blinky_on_entry_(SM_Hsm * const me) SM_HSM_RETT;
+static SM_RetState Blinky_on_(SM_Hsm * const me, SST_Evt const * const e) SM_HSM_RETT;
 SM_HsmState SM_HSM_ROM Blinky_on = {
-    (SM_StatePtr)SM_HSM_TOP,                // super
-    (SM_InitHandler)NULL,                   // init_
-    (SM_ActionHandler)&Blinky_on_entry_,     // entry_
-    (SM_ActionHandler)NULL,                 // exit_
-    (SM_StateHandler)&Blinky_on_            // handler
+    (SM_StatePtr)SM_HSM_TOP,              // super
+    (SM_InitHandler)NULL,    // init_
+    (SM_ActionHandler)&Blinky_on_entry_, // entry_
+    (SM_ActionHandler)NULL,  // exit_
+    (SM_StateHandler)&Blinky_on_         // handler
 };
 
 // constructor ===============================================================
@@ -77,13 +77,12 @@ static SM_StatePtr Blinky_TOP_initial_(SM_Hsm * const me) SM_HSM_RETT {
 }
 
 // Off
-static void Blinky_off_entry_(SM_Hsm *me) {
+static void Blinky_off_entry_(SM_Hsm * const me) SM_HSM_RETT {
     (void)me;
     BSP_ledOff();
 }
 
-static SM_RetState Blinky_off_(void * const me,
-                               SST_Evt const * const e) SM_HSM_RETT {
+static SM_RetState Blinky_off_(SM_Hsm * const me, SST_Evt const * const e) SM_HSM_RETT {
     (void)me;
     switch (e->sig) {
         case BLINKY_TIMEOUT_SIG: {
@@ -96,13 +95,12 @@ static SM_RetState Blinky_off_(void * const me,
 }
 
 // On
-static void Blinky_on_entry_(SM_Hsm *me) {
+static void Blinky_on_entry_(SM_Hsm * const me) SM_HSM_RETT {
     (void)me;
     BSP_ledOn();
 }
 
-static SM_RetState Blinky_on_(void * const me,
-                              SST_Evt const * const e) SM_HSM_RETT {
+static SM_RetState Blinky_on_(SM_Hsm * const me, SST_Evt const * const e) SM_HSM_RETT {
     (void)me;
     switch (e->sig) {
         case BLINKY_TIMEOUT_SIG: {

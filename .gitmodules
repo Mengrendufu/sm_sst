@@ -1,3 +1,12 @@
 [submodule "3rd_party/sm_hsm"]
 	path = 3rd_party/sm_hsm
 	url = git@github.com:Mengrendufu/sm_hsm.git
+[submodule "3rd_party/FreeRTOS-Kernel"]
+	path = 3rd_party/FreeRTOS-Kernel
+	url = https://github.com/FreeRTOS/FreeRTOS-Kernel.git
+[submodule "3rd_party/cmsis-device-f1"]
+	path = 3rd_party/cmsis-device-f1
+	url = https://github.com/STMicroelectronics/cmsis-device-f1.git
+[submodule "3rd_party/CMSIS_6"]
+	path = 3rd_party/CMSIS_6
+	url = https://github.com/ARM-software/CMSIS_6.git

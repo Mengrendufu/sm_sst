@@ -12,7 +12,7 @@ idle pass sleep while SysTick does the ticking.
 ## layout
 
     examples/posix/blinky/
-    ├── main.c                 // BSP_init -> SST_Kernel_init -> AO ctor/start
+    ├── main.c                 // SST_Kernel_init -> BSP_init -> AO ctor/start
     │                          //     -> SST_Kernel_run
     ├── blinky.h               // the AO object, its signals, AO_Blinky,
     │                          //     ctor/start

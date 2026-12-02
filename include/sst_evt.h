@@ -30,11 +30,6 @@
 
 #include "sst_port.h" // SST_EVT_POOL_NUM
 
-// the configured # of event pools must fit the poolId field
-#if (SST_EVT_POOL_NUM > 8U)
-#error "SST_EVT_POOL_NUM must be in range 0..8"
-#endif
-
 typedef uint16_t SST_Signal;
 
 typedef struct SST_Evt {
@@ -79,7 +74,7 @@ uint16_t SST_EvtPool_getBlockSize(uint8_t const poolId);
 
 #define SST_GC(e_) SST_Evt_gc((SST_Evt const *)(e_))
 
-#if (USE_ISR_POOL_API == 1)
+#if (USE_ISR_API == 1)
 SST_Evt *SST_Evt_newFromISR_(uint16_t const evtSize, SST_Signal const sig);
 void SST_Evt_gcFromISR(SST_Evt const * const e);
 
@@ -87,7 +82,7 @@ void SST_Evt_gcFromISR(SST_Evt const * const e);
     ((evtT_ *)SST_Evt_newFromISR_((uint16_t)sizeof(evtT_), (sig_)))
 
 #define SST_GC_FROM_ISR(e_) SST_Evt_gcFromISR((SST_Evt const *)(e_))
-#endif // (USE_ISR_POOL_API == 1)
+#endif // (USE_ISR_API == 1)
 
 #else // (SST_EVT_POOL_NUM == 0U)
 
@@ -95,6 +90,10 @@ void SST_Evt_gcFromISR(SST_Evt const * const e);
 #define SST_Evt_refCtr_dec_(e_) ((void)(e_))
 #define SST_Evt_gc(e_)          ((void)(e_))
 #define SST_GC(e_)              ((void)(e_))
+
+#if (USE_ISR_API == 1)
+#define SST_GC_FROM_ISR(e_)     ((void)(e_))
+#endif // (USE_ISR_API == 1)
 
 #endif // (SST_EVT_POOL_NUM > 0U)
 

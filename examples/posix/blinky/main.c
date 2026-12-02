@@ -5,14 +5,12 @@
 
 //============================================================================
 int main(void) {
-    BSP_init();
-
+    // Bring the kernel/port up before the board and the active objects.
     SST_Kernel_init();
+    BSP_init();
 
     Blinky_ctor();
     Blinky_start();
 
-    (void)SST_Kernel_run();
-
-    return 0;
+    return SST_Kernel_run(); // never returns
 }

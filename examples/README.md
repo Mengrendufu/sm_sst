@@ -1,11 +1,17 @@
 # examples
 
-Every example is built and run against one specific SST **port**, so the layout
-is:
+Every example is built and run against one specific SST **port**, so the usual
+layout is:
 
     examples/<port>/<example>/
 
-e.g. `examples/posix/blinky`.
+e.g. `examples/posix/blinky`. The FreeRTOS examples add one platform level
+because the same SST FreeRTOS port can run on multiple FreeRTOS kernel ports:
+
+    examples/freertos/<platform>/<example>/
+
+e.g. `examples/freertos/posix/blinky` and
+`examples/freertos/cm3/blinky` for Cortex-M3.
 
 ## why the port comes first
 
@@ -41,9 +47,15 @@ submodules). After cloning, fetch them with
 
     git submodule update --init --recursive
 
-`3rd_party/sm_hsm` is the hierarchical state machine engine used by the
-AO+HSM examples. The SST core itself never references `3rd_party/` -- that is
-what the `check` target of `tests/Makefile` asserts.
+- `3rd_party/sm_hsm` is the hierarchical state machine engine used by the
+  AO+HSM examples.
+- `3rd_party/FreeRTOS-Kernel` pins the official FreeRTOS-Kernel release
+  `V11.3.3` for the FreeRTOS port.
+- `3rd_party/CMSIS_6` and `3rd_party/cmsis-device-f1` provide the CMSIS
+  Cortex-M3 and STM32F103 device files used by `examples/freertos/cm3`.
+
+The SST core itself never references `3rd_party/` -- that is what the `check`
+target of `tests/Makefile` asserts.
 
 ## ports
 
@@ -51,5 +63,5 @@ what the `check` target of `tests/Makefile` asserts.
 |---|---|---|
 | `ports/posix` | implemented | one pthread per task, runs on the host |
 | `ports/arm-cm` | planned | tasks as NVIC interrupts |
-| `ports/freertos` | planned | one FreeRTOS task per SST task |
+| [`ports/freertos`](../ports/freertos) | implemented | one FreeRTOS task per SST task; [POSIX Blinky](freertos/posix/blinky) |
 | `ports/win32` | implemented | one Windows thread per task; [Blinky](win32/blinky) |

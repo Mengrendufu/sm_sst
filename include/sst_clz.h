@@ -30,10 +30,8 @@
 
 #include "sst_port.h" // SST_LOG2 and SST_MAX_TASK
 
-// SST_LOG2(bitmask) returns the position (1..SST_MAX_TASK) of the highest set
-// bit within the configured SST task priority range, which is also the
-// priority of the highest-priority set member. The bits above SST_MAX_TASK
-// are ignored, so the argument needs no range check.
+// SST_LOG2(bitmask) returns the 1-based position of the highest set bit.
+// The caller supplies a nonzero bitmask with no bits above SST_MAX_TASK.
 //
 // A port that can do better (e.g. the CLZ instruction of ARMv7-M+) defines
 // SST_LOG2 in its own "sst_port.h". The portable implementation below is only

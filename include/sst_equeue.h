@@ -36,8 +36,6 @@
 typedef uint8_t SST_QCtr;
 #elif (SST_EQUEUE_CTR_SIZE == 2U)
 typedef uint16_t SST_QCtr;
-#else
-#error "SST_EQUEUE_CTR_SIZE must be 1U or 2U"
 #endif
 
 typedef struct SST_EQueue {

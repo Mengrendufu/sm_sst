@@ -36,8 +36,6 @@ typedef uint16_t SST_MPoolSize;
 typedef uint8_t SST_MPoolCtr;
 #elif (SST_MPOOL_CTR_SIZE == 2U)
 typedef uint16_t SST_MPoolCtr;
-#else
-#error "SST_MPOOL_CTR_SIZE must be 1U or 2U"
 #endif
 
 #define SST_MPOOL_EL(type_) \

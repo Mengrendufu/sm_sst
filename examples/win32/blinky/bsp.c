@@ -9,13 +9,14 @@
 
 //============================================================================
 #if !defined(DBC_DISABLE) || !defined(SM_DBC_DISABLE)
-static _Noreturn void BSP_fault_(char const * const module, int const label) {
+SST_NORETURN void BSP_fault_(char const * const module, int const label) {
     (void)fprintf(stderr, "contract violated: %s:%d\n", module, label);
     (void)fflush(stderr);
     (void)abort();
 }
-#endif
+#endif // !defined(DBC_DISABLE) || !defined(SM_DBC_DISABLE)
 
+//============================================================================
 #ifndef DBC_DISABLE
 DBC_NORETURN
 void DBC_fault_handler(char const * const module, int const label) {

@@ -141,7 +141,7 @@ SST_Evt *SST_Evt_new_(uint16_t const evtSize, SST_Signal const sig) {
     return e;
 }
 //............................................................................
-#if (USE_ISR_POOL_API == 1)
+#if (USE_ISR_API == 1)
 SST_Evt *SST_Evt_newFromISR_(uint16_t const evtSize, SST_Signal const sig) {
     uint8_t const poolId = SST_EvtPool_select_(evtSize);
 
@@ -162,7 +162,7 @@ SST_Evt *SST_Evt_newFromISR_(uint16_t const evtSize, SST_Signal const sig) {
 
     return e;
 }
-#endif // (USE_ISR_POOL_API == 1)
+#endif // (USE_ISR_API == 1)
 //............................................................................
 void SST_Evt_gc(SST_Evt const * const e) {
     SST_PORT_CRIT_STAT
@@ -190,7 +190,7 @@ void SST_Evt_gc(SST_Evt const * const e) {
     }
 }
 //............................................................................
-#if (USE_ISR_POOL_API == 1)
+#if (USE_ISR_API == 1)
 void SST_Evt_gcFromISR(SST_Evt const * const e) {
     DBC_REQUIRE(800, e != (SST_Evt const *)0);
 
@@ -214,7 +214,7 @@ void SST_Evt_gcFromISR(SST_Evt const * const e) {
 
     SST_PORT_CRIT_EXIT_ISR();
 }
-#endif // (USE_ISR_POOL_API == 1)
+#endif // (USE_ISR_API == 1)
 //............................................................................
 uint16_t SST_EvtPool_getMaxBlockSize(void) {
     SST_PORT_CRIT_STAT

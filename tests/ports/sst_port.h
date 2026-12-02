@@ -17,15 +17,9 @@
 #include "sst_config.h"
 
 // SST build options (set to 1 to enable, keep 0 to disable)
-//   USE_ISR_API       - the *FromISR APIs (post / publish / tick)
-//   USE_ISR_POOL_API  - the *FromISR event pool APIs (new / gc)
-// NOTE: USE_ISR_API with event pools requires USE_ISR_POOL_API=1
+//   USE_ISR_API       - the *FromISR APIs (post / publish / tick / pool)
 #ifndef USE_ISR_API
 #define USE_ISR_API 0
-#endif
-
-#ifndef USE_ISR_POOL_API
-#define USE_ISR_POOL_API 0
 #endif
 
 //----------------------------------------------------------------------------
@@ -34,10 +28,6 @@ typedef uint16_t SST_TaskPrio;
 
 #define SST_PRIO(sst_, framework_) \
     ((SST_TaskPrio)(((uint16_t)(framework_) << 8U) | (uint16_t)(sst_)))
-
-// additional SST-PORT task operations for the host
-#define SST_PORT_TASK_OPER \
-    void SST_Task_setPrio(SST_Task * const me, SST_TaskPrio prio);
 
 // SST-PORT critical section: single-threaded host, nothing to guard
 #define SST_PORT_CRIT_STAT
@@ -64,6 +54,10 @@ typedef uint16_t SST_TaskPrio;
 
 // the SST scheduler lock key type
 typedef uint32_t SST_LockKey;
+
+#define SST_SCHED_STAT
+#define SST_SCHED_LOCK(ceiling_)  ((void)(ceiling_))
+#define SST_SCHED_UNLOCK()        ((void)0)
 
 // host-only observation hook for the tests
 extern SST_TaskPrio SST_portPrio_; // last priority seen by the port

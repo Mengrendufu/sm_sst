@@ -26,6 +26,18 @@
 #ifndef SST_PORT_H_
 #define SST_PORT_H_
 
+//............................................................................
+// no-return annotation for functions that never return
+#ifndef SST_NORETURN
+    #if defined(__GNUC__)
+        #define SST_NORETURN __attribute__((noreturn))
+    #elif defined(_MSC_VER)
+        #define SST_NORETURN __declspec(noreturn)
+    #else
+        #define SST_NORETURN _Noreturn
+    #endif
+#endif // SST_NORETURN
+
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -38,13 +50,16 @@
 // SST configuration for the Win32 port
 #include "sst_config.h"
 
+//............................................................................
+#if (!defined(SST_LOG2) && defined(__has_builtin))
+    #if __has_builtin(__builtin_clz)
+        #define SST_LOG2(x_) ((uint8_t)(32 - __builtin_clz((unsigned)(x_))))
+    #endif // __has_builtin(__builtin_clz)
+#endif // (!defined(SST_LOG2) && defined(__has_builtin))
+
 // the Win32 port uses threads only, not the ISR-side APIs
 #ifndef USE_ISR_API
 #define USE_ISR_API 0
-#endif
-
-#ifndef USE_ISR_POOL_API
-#define USE_ISR_POOL_API 0
 #endif
 
 //............................................................................
@@ -52,13 +67,13 @@
 typedef uint8_t SST_TaskPrio;
 typedef uint32_t SST_LockKey;
 
+#define SST_SCHED_STAT
+#define SST_SCHED_LOCK(ceiling_)  ((void)(ceiling_))
+#define SST_SCHED_UNLOCK()        ((void)0)
+
 // additional per-task port attributes (injected into struct SST_Task)
 #define SST_PORT_TASK_ATTR  \
     CONDITION_VARIABLE osCond; /* the wake-up object */
-
-// additional port operations (injected into sst_task.h)
-#define SST_PORT_TASK_OPER  \
-    void SST_Task_setPrio(SST_Task * const me, SST_TaskPrio prio);
 
 //............................................................................
 // the critical section is one global non-recursive SRW lock

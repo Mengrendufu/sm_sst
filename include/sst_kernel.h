@@ -45,6 +45,15 @@ int  SST_Kernel_run(void);
 void SST_Kernel_onStart(void);
 void SST_Kernel_onIdle(void);
 
+// Scheduler-lock contract:
+// - use SST_SCHED_STAT, SST_SCHED_LOCK() and SST_SCHED_UNLOCK() in the same
+//   scope; ports either implement the lock or compile these macros to no-ops
+// - the lock is a task-context operation
+// - nested locks must be unlocked in reverse order of acquisition
+// - the lock holder must not block or directly manipulate scheduler
+//   suspension
+// - ports with real locking use the hidden key to validate nesting; key 0 is
+//   reserved for implementations without scheduler locking
 SST_LockKey SST_Kernel_lock(SST_TaskPrio const ceiling);
 void SST_Kernel_unlock(SST_LockKey const lockKey);
 

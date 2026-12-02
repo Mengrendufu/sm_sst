@@ -33,7 +33,7 @@
 
 // the configured # of task priorities must fit the registry bitmask
 #if ((SST_MAX_TASK == 0U) || (SST_MAX_TASK > 32U))
-#error "SST_MAX_TASK must be in range 1..32"
+    #error "SST_MAX_TASK must be in range 1..32"
 #endif
 
 typedef struct SST_Task SST_Task;
@@ -83,6 +83,11 @@ typedef uint8_t SST_Woken;
 void SST_Task_postFromISR(SST_Task * const me, SST_Evt const * const e,
                           SST_Woken * const pxWoken);
 #endif // (USE_ISR_API == 1)
+
+// IPort: assign the priority and prepare task resources.
+// Called before registration, queue initialization and the init handler.
+// The port must not let the task dispatch until startup is complete.
+void SST_Task_setPrio(SST_Task * const me, SST_TaskPrio prio);
 
 void SST_Task_register_(SST_Task * const me);
 void SST_Task_unregister_(SST_Task * const me);

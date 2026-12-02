@@ -15,17 +15,17 @@
 #include "sst_config.h" // application-provided configuration
 
 #define USE_ISR_API 0
-#define USE_ISR_POOL_API 0
 
 typedef uint8_t SST_TaskPrio;
 typedef uint32_t SST_LockKey;
 
+#define SST_SCHED_STAT
+#define SST_SCHED_LOCK(ceiling_)  ((void)(ceiling_))
+#define SST_SCHED_UNLOCK()        ((void)0)
+
 // the port-side per-task state: pending wake-ups
 #define SST_PORT_TASK_ATTR  \
     unsigned sigCount; /* pending wake-ups */
-
-#define SST_PORT_TASK_OPER  \
-    void SST_Task_setPrio(SST_Task * const me, SST_TaskPrio prio);
 
 #define SST_PORT_CRIT_STAT
 #define SST_PORT_CRIT_ENTRY() ((void)0)

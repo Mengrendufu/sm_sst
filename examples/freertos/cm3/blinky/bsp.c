@@ -53,10 +53,6 @@ static void BSP_emitAssert_(char const * const module, int const label) {
     }
     SM_Tracer_escFlush((uint8_t)~chksum);
     SM_Tracer_flushByte_(0x7EU); // frame flag
-
-    // Wait until the closing flag has left the shift register.
-    while ((USART1->SR & USART_SR_TC) == 0U) {
-    }
 }
 
 static
@@ -189,10 +185,10 @@ void BSP_ledOff(void) {
 
 //============================================================================
 void SM_Tracer_flushByte_(unsigned char byte_) {
-    // Wait for the transmit data register to empty, then load the next byte.
-    while ((USART1->SR & USART_SR_TXE) == 0U) {
-    }
+    // Assume that something is transmitting.
+    while ((USART1->SR & USART_SR_TXE) == 0U);
     USART1->DR = byte_;
+    while ((USART1->SR & USART_SR_TC) == 0U);
 }
 
 //============================================================================

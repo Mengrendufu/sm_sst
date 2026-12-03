@@ -3,13 +3,13 @@
 #define FREERTOS_CONFIG_H
 
 //============================================================================
-#if defined(__GNUC__)
-#include <stdint.h>
-extern uint32_t SystemCoreClock;
-#endif
-
 #define configUSE_PREEMPTION                 1
+
+#if defined(__GNUC__)
+    extern uint32_t SystemCoreClock;
+#endif
 #define configCPU_CLOCK_HZ                    (SystemCoreClock)
+
 #define configTICK_RATE_HZ                    1000U
 #define configMAX_PRIORITIES                  5U
 #define configMINIMAL_STACK_SIZE             256U

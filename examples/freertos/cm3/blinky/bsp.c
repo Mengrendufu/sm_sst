@@ -8,12 +8,9 @@
 #include "sm_port.h"
 #include "bsp.h"
 
-//============================================================================
-#define BSP_CPU_CLOCK_HZ 72000000U
-#define BSP_UART_BAUD    115200U
-
-//============================================================================
-#if !defined(DBC_DISABLE) || !defined(SM_DBC_DISABLE)
+// Fault reporting ===========================================================
+#if !defined(DBC_DISABLE) || \
+    !defined(SM_DBC_DISABLE) || !defined(FREERTOS_DBC_DISABLE)
 
 static void BSP_flushAssertByte_(uint8_t * const chksum, uint8_t const byte) {
     *chksum = (uint8_t)(*chksum + byte);
@@ -25,11 +22,20 @@ static void BSP_flushAssertByte_(uint8_t * const chksum, uint8_t const byte) {
 static void BSP_emitAssert_(char const * const module, int const label) {
     uint8_t chksum = 0U;
     uint32_t const labelBits = (uint32_t)label;
+    char const * file = module;
     uint8_t moduleLen = 0U;
+
+    // __FILE__ expands to the whole relative path, which does not fit the
+    // frame; report the file name only.
+    for (char const * p = module; *p != '\0'; ++p) {
+        if ((*p == '/') || (*p == '\\')) {
+            file = p + 1;
+        }
+    }
 
     while (
         (moduleLen < BSP_TRACE_ASSERT_MODULE_MAX) &&
-        (module[moduleLen] != '\0')
+        (file[moduleLen] != '\0')
     ) {
         ++moduleLen;
     }
@@ -43,7 +49,7 @@ static void BSP_emitAssert_(char const * const module, int const label) {
     BSP_flushAssertByte_(&chksum, (uint8_t)(labelBits >> 8U));
     BSP_flushAssertByte_(&chksum, (uint8_t)labelBits);
     for (uint8_t i = 0U; i < moduleLen; ++i) {
-        BSP_flushAssertByte_(&chksum, (uint8_t)module[i]);
+        BSP_flushAssertByte_(&chksum, (uint8_t)file[i]);
     }
     SM_Tracer_escFlush((uint8_t)~chksum);
     SM_Tracer_flushByte_(0x7EU); // frame flag
@@ -53,7 +59,9 @@ static void BSP_emitAssert_(char const * const module, int const label) {
     }
 }
 
-SST_NORETURN void BSP_fault_(char const * const module, int const label) {
+static
+SST_NORETURN
+void BSP_fault_(char const * const module, int const label) {
     // Mask all interrupts; the fault is unrecoverable.
     __disable_irq();
 
@@ -62,7 +70,8 @@ SST_NORETURN void BSP_fault_(char const * const module, int const label) {
     NVIC_SystemReset();
 }
 
-#endif // !defined(DBC_DISABLE) || !defined(SM_DBC_DISABLE)
+#endif /* !defined(DBC_DISABLE) || \
+          !defined(SM_DBC_DISABLE) || !defined(FREERTOS_DBC_DISABLE) */
 
 //============================================================================
 #ifndef DBC_DISABLE
@@ -78,6 +87,17 @@ void SM_onAssert(char const * const module, int const label) {
     BSP_fault_(module, label);
 }
 #endif // ndef SM_DBC_DISABLE
+
+#ifndef FREERTOS_DBC_DISABLE
+SST_NORETURN
+void vApplicationAssert(char const * const module, int const label) {
+    BSP_fault_(module, label);
+}
+#endif // ndef FREERTOS_DBC_DISABLE
+
+// BSP init ==================================================================
+#define BSP_CPU_CLOCK_HZ 72000000U
+#define BSP_UART_BAUD    115200U
 
 //============================================================================
 _Static_assert(configTICK_RATE_HZ >= BSP_TICKS_PER_SEC &&

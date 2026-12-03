@@ -18,18 +18,32 @@
 #define INCLUDE_xTaskGetSchedulerState       1
 #define INCLUDE_vTaskSuspend                 1
 
-//============================================================================
-#if !defined(DBC_DISABLE) || !defined(SM_DBC_DISABLE)
-    #include "bsp.h"
-    #define configCHECK_HANDLER_INSTALLATION    1
-    #define configASSERT(expr_) \
-        do { \
-            if (!(expr_)) { \
-                BSP_fault_(__FILE__, __LINE__); \
-            } \
-        } while (0)
-#else
-    #define configCHECK_HANDLER_INSTALLATION    0
-#endif
+// FreeRTOS assertion ========================================================
+// #define FREERTOS_DBC_DISABLE
+
+//............................................................................
+#ifndef FREERTOS_DBC_DISABLE
+
+    void vApplicationAssert(char const * module, int label);
+
+    #define configASSERT(expr_) do { \
+        if (!(expr_)) { \
+            vApplicationAssert(__FILE__, __LINE__); \
+        } \
+    } while (0)
+
+//............................................................................
+#else // def FREERTOS_DBC_DISABLE
+
+    #define configASSERT(expr_) do { \
+        if( !( expr_ ) ) \
+        { \
+            taskDISABLE_INTERRUPTS(); \
+            for( ; ; ) \
+            ; \
+        } \
+    } while (0)
+
+#endif // ndef FREERTOS_DBC_DISABLE
 
 #endif // FREERTOS_CONFIG_H

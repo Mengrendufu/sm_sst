@@ -50,6 +50,34 @@ immediately; while the scheduler is suspended, FreeRTOS pends the resulting
 context switch until the outermost unlock. Interrupts remain enabled and ISR
 notifications use the normal FreeRTOS `FromISR` path.
 
+## fault reporting
+
+`configASSERT()` is an application macro, so the application also decides
+where a kernel assertion goes. Declare the hook in `FreeRTOSConfig.h` and
+implement it next to the rest of the board support:
+
+    void vApplicationAssert(char const * module, int label);
+
+    #define configASSERT(expr_) do { \
+        if (!(expr_)) { \
+            vApplicationAssert(__FILE__, __LINE__); \
+        } \
+    } while (0)
+
+The declaration belongs in `FreeRTOSConfig.h`, not in `bsp.h`: `FreeRTOS.h`
+includes the configuration before `projdefs.h` and `portable.h`, so a
+configuration that includes an application or port header pulls in FreeRTOS
+types that are not defined yet. The name follows the kernel's own family of
+application hooks (`vApplicationIdleHook()`, `vApplicationTickHook()`).
+
+`vApplicationAssert()`, `DBC_fault_handler()` and `SM_onAssert()` should
+funnel into one static board-side sink, which reports and resets (or aborts on
+a hosted port). Defining `FREERTOS_DBC_DISABLE` removes the hook and leaves
+`configASSERT()` with the kernel's default body, which disables interrupts
+and stops. An application that installs the FreeRTOS handlers by indirect
+routing still sets `configCHECK_HANDLER_INSTALLATION` to 0; that switch only
+controls the vector-table check and is independent of this hook.
+
 ## host test
 
 Run `make -C tests freertos` on Linux to exercise the port with the pinned

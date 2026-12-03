@@ -8,16 +8,20 @@
 #include "sm_port.h"
 #include "bsp.h"
 
-//============================================================================
-#if !defined(DBC_DISABLE) || !defined(SM_DBC_DISABLE)
+// Fault reporting ===========================================================
+#if !defined(DBC_DISABLE) || \
+    !defined(SM_DBC_DISABLE) || !defined(FREERTOS_DBC_DISABLE)
 
-SST_NORETURN void BSP_fault_(char const * const module, int const label) {
+static
+SST_NORETURN
+void BSP_fault_(char const * const module, int const label) {
     (void)fprintf(stderr, "contract violated: %s:%d\n", module, label);
     (void)fflush(stderr);
     (void)abort();
 }
 
-#endif // !defined(DBC_DISABLE) || !defined(SM_DBC_DISABLE)
+#endif /* !defined(DBC_DISABLE) || \
+          !defined(SM_DBC_DISABLE) || !defined(FREERTOS_DBC_DISABLE) */
 
 //============================================================================
 #ifndef DBC_DISABLE
@@ -33,6 +37,13 @@ void SM_onAssert(char const * const module, int const label) {
     BSP_fault_(module, label);
 }
 #endif // ndef SM_DBC_DISABLE
+
+#ifndef FREERTOS_DBC_DISABLE
+SST_NORETURN
+void vApplicationAssert(char const * const module, int const label) {
+    BSP_fault_(module, label);
+}
+#endif // ndef FREERTOS_DBC_DISABLE
 
 //============================================================================
 _Static_assert(configTICK_RATE_HZ >= BSP_TICKS_PER_SEC &&
